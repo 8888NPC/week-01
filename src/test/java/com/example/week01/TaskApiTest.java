@@ -33,10 +33,7 @@ class TaskApiTest {
     private ObjectMapper json;
 
     @Test
-    void servesHealthAndDashboard() throws Exception {
-        mvc.perform(get("/api/health"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("UP"));
+    void servesDashboard() throws Exception {
         mvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(forwardedUrl("index.html"));

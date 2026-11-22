@@ -119,19 +119,6 @@ async function loadTasks() {
     }
 }
 
-async function checkHealth() {
-    const indicator = byId('health');
-    try {
-        const { status } = await request('/api/health');
-        if (status !== 'UP') throw new Error();
-        indicator.className = 'health online';
-        indicator.textContent = '服务在线';
-    } catch {
-        indicator.className = 'health offline';
-        indicator.textContent = '服务不可用';
-    }
-}
-
 function openDialog(title, content) {
     byId('dialog-title').textContent = title;
     dialogContent.replaceChildren(content);
@@ -243,23 +230,7 @@ dialog.addEventListener('cancel', event => {
     event.preventDefault();
     closeDialog();
 });
-refresh.addEventListener('click', () => {
-    loadTasks();
-    checkHealth();
-});
+refresh.addEventListener('click', loadTasks);
 filter.addEventListener('change', renderRows);
 
-const navLinks = [...document.querySelectorAll('.nav-link')];
-function updateNavigation() {
-    const target = location.hash || '#overview';
-    for (const link of navLinks) {
-        const selected = link.hash === target;
-        link.classList.toggle('selected', selected);
-        if (selected) link.setAttribute('aria-current', 'location');
-        else link.removeAttribute('aria-current');
-    }
-}
-window.addEventListener('hashchange', updateNavigation);
-updateNavigation();
 loadTasks();
-checkHealth();

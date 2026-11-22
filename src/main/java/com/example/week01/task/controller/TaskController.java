@@ -1,8 +1,11 @@
-package com.example.week01.task;
+package com.example.week01.task.controller;
 
 import java.net.URI;
 import java.util.List;
 
+import com.example.week01.task.TaskRequest;
+import com.example.week01.task.TaskResponse;
+import com.example.week01.task.service.TaskService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;

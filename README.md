@@ -21,7 +21,6 @@ java -jar target/week-01-0.0.1-SNAPSHOT.jar
 
 | 方法 | 路径 | 成功 | 常见错误 |
 | --- | --- | --- | --- |
-| GET | `/api/health` | `200 OK`，返回 `{"status":"UP"}` | — |
 | GET | `/api/tasks` | `200 OK`，按 ID 倒序返回任务数组，空列表为 `[]` | — |
 | GET | `/api/tasks/{id}` | `200 OK`，返回任务详情 | `400`、`404` |
 | POST | `/api/tasks` | `201 Created`，返回新任务，`Location` 指向详情地址 | `400`、`415` |
@@ -55,7 +54,6 @@ POST、详情 GET 和 PUT 的任务响应采用同一结构。时间字段为 UT
 
 ```powershell
 $base = 'http://localhost:8080'
-curl.exe -i "$base/api/health"
 curl.exe -i "$base/api/tasks"
 
 $body = @{ title = 'Prepare demo'; description = 'Review the endpoints'; status = 'TODO' } | ConvertTo-Json -Compress
@@ -71,9 +69,9 @@ curl.exe -i $url  # 应返回 404
 
 ## 项目结构
 
-- `task/TaskController` 处理 HTTP 路由、请求校验和响应状态。
-- `task/TaskService` 管理内存任务、ID、状态和时间戳，通过构造器注入到 Controller。
+- `task/controller/TaskController.java` 处理 HTTP 路由、请求校验和响应状态。
+- `task/service/TaskService.java` 管理内存任务、ID、状态和时间戳，通过构造器注入到 Controller。
 - `task/TaskRequest`、`task/TaskResponse` 定义 JSON 数据结构。
 - `task/TaskProperties` 通过 `@ConfigurationProperties` 绑定 YAML 中的演示数据开关。
 - `static/` 包含由 Spring Boot 直接提供的页面、样式和脚本。
-- `TaskApiTest` 使用 JUnit 和 MockMvc 覆盖首页、健康检查、CRUD 和错误响应，在 `mvn clean package` 时自动运行。
+- `TaskApiTest` 使用 JUnit 和 MockMvc 覆盖首页、CRUD 和错误响应，在 `mvn clean package` 时自动运行。

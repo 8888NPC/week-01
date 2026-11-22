@@ -36,23 +36,13 @@ a { color: inherit; }
 .brand-mark { display: grid; place-items: center; width: 33px; height: 33px; border: 1px solid #ead8ab; border-radius: 11px; color: #fff0c6; font-size: 17px; flex: none; }
 .brand strong { display: block; font-size: 18px; }
 .brand small { display: block; color: #d5e9df; margin-top: 3px; font-size: 11px; }
-nav { display: grid; gap: 7px; margin-top: 25px; }
-.nav-link { display: flex; min-height: 46px; align-items: center; gap: 11px; padding: 0 13px; border-radius: 15px 0 0 15px; text-decoration: none; font-size: 14px; }
-.nav-link span { font-size: 20px; width: 20px; text-align: center; line-height: 1; color: #f2deb0; }
-.nav-link:hover { background: #ffffff20; }
-.nav-link.selected { color: var(--green-dark); background: #fcfdfa; font-weight: 700; }
-.nav-link.selected span { color: var(--green); }
 .sidebar-note { border-radius: 15px; border: 1px solid #ffffff29; background: #ffffff12; padding: 17px 13px; margin: auto 16px 0 0; }
 .sidebar-note strong { font-size: 13px; color: #fff0c6; }
 .sidebar-note p { margin: 7px 0 0; font-size: 12px; line-height: 1.75; color: #e4f2eb; }
 
 main { background: #fcfdfa; border-radius: 22px; padding: 0 clamp(18px, 3vw, 46px); min-width: 0; }
-.topbar { display: flex; align-items: center; justify-content: space-between; min-height: 60px; border-bottom: 1px solid var(--line); }
+.topbar { display: flex; align-items: center; min-height: 60px; border-bottom: 1px solid var(--line); }
 .current-week { display: flex; align-items: center; min-height: 60px; margin-bottom: -1px; border-bottom: 2px solid #dabc7f; font-size: 13px; font-weight: 700; letter-spacing: .06em; }
-.health { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 7px; }
-.health::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #a28558; box-shadow: 0 0 0 3px #f6ecdd; }
-.health.online::before { background: #2c805e; box-shadow: 0 0 0 3px #daeee2; }
-.health.offline::before { background: #ab4a41; box-shadow: 0 0 0 3px #ffe6e2; }
 .intro { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 30px 0 23px; }
 h1, h2, p { margin: 0; }
 h1 { font-size: clamp(25px, 3.2vw, 37px); letter-spacing: -.04em; line-height: 1.25; }
@@ -116,9 +106,7 @@ tr:nth-child(even) { background: var(--pale); }
 .progress-counts { display: grid; grid-template-columns: 1fr auto; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px; text-align: left; font-size: 12px; color: var(--muted); }
 .progress-counts i { display: inline-block; width: 7px; height: 7px; background: var(--gold); border-radius: 50%; margin-right: 6px; }
 .progress-counts span:nth-of-type(2) i { background: #ded1bc; }
-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 22px 0; font-size: 11px; color: var(--muted); }
-footer a { text-decoration: none; }
-footer a:hover { text-decoration: underline; }
+footer { padding: 22px 0; font-size: 11px; color: var(--muted); }
 
 dialog { width: min(480px, calc(100% - 28px)); max-height: calc(100% - 32px); padding: 21px 23px; border: 1px solid var(--line); border-radius: 18px; background: #fcfdfa; color: var(--ink); box-shadow: 0 18px 60px #123a2d40; }
 dialog::backdrop { background: #102e26a6; }
@@ -146,13 +134,10 @@ textarea { resize: vertical; }
 @media (max-width: 680px) {
     body { padding: 0; }
     .workspace { grid-template-columns: 1fr; min-height: 100vh; padding: 0 7px 7px; border-radius: 0; }
-    .sidebar { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; padding: 9px 3px; }
+    .sidebar { padding: 9px 3px; }
     .brand { border: 0; padding: 4px; margin: 0; }
     .brand-mark { display: none; }
     .sidebar-note { display: none; }
-    nav { display: flex; gap: 4px; margin: 0; }
-    .nav-link { min-height: 35px; padding: 0 7px; font-size: 12px; border-radius: 9px; gap: 3px; }
-    .nav-link span { font-size: 16px; width: 14px; }
     main { padding-inline: 13px; border-radius: 15px; }
     .intro { margin: 19px 0; }
     .intro p { font-size: 12px; }

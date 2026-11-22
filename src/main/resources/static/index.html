@@ -10,15 +10,11 @@
 </head>
 <body>
 <div class="workspace">
-    <aside class="sidebar" aria-label="工作区导航">
+    <aside class="sidebar" aria-label="工作区信息">
         <div class="brand">
             <span class="brand-mark" aria-hidden="true">✓</span>
             <div><strong>任务台</strong><small>后端实训工作区</small></div>
         </div>
-        <nav>
-            <a class="nav-link selected" href="#overview" aria-current="page"><span aria-hidden="true">⊞</span> 任务总览</a>
-            <a class="nav-link" href="#tasks"><span aria-hidden="true">☷</span> 任务列表</a>
-        </nav>
         <div class="sidebar-note">
             <strong>内存存储</strong>
             <p>重启服务后，任务将恢复为启动时的数据。</p>
@@ -28,7 +24,6 @@
     <main>
         <header class="topbar">
             <span class="current-week">第 01 周</span>
-            <span id="health" class="health" role="status">检测服务中</span>
         </header>
         <section id="overview">
             <div class="intro">
@@ -84,7 +79,7 @@
                 </div>
             </section>
         </div>
-        <footer><span>Spring Boot 3 · Task REST API</span><a href="/api/health" target="_blank" rel="noopener">查看健康检查 ↗</a></footer>
+        <footer>Spring Boot 3 · Task REST API</footer>
     </main>
 </div>
 
