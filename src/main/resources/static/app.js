@@ -41,9 +41,9 @@ async function request(path, method = 'GET', data) {
     const body = await response.json().catch(() => null);
     if (!response.ok) {
         const fields = body?.errors && Object.values(body.errors);
-        throw new Error(fields?.join('。') || body?.detail || `请求失败（HTTP ${response.status}）`);
+        throw new Error(fields?.join('。') || body?.message || `请求失败（HTTP ${response.status}）`);
     }
-    return body;
+    return body.data;
 }
 
 function renderRows() {

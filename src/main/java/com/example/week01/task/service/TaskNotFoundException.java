@@ -1,7 +1,10 @@
 package com.example.week01.task.service;
 
-public class TaskNotFoundException extends RuntimeException {
+import com.example.week01.common.api.BusinessException;
+import com.example.week01.common.api.ErrorCode;
+
+public class TaskNotFoundException extends BusinessException {
     TaskNotFoundException(long id) {
-        super("任务 #" + id + " 不存在");
+        super(ErrorCode.TASK_NOT_FOUND, "任务 #" + id + " 不存在");
     }
 }

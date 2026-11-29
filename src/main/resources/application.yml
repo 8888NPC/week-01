@@ -4,9 +4,11 @@ spring:
   jackson:
     deserialization:
       fail-on-numbers-for-enums: true
-  mvc:
-    problemdetails:
-      enabled: true
+
+springdoc:
+  paths-to-match: /api/**
+  default-produces-media-type: application/json
+  override-with-generic-response: false
 
 server:
   port: ${PORT:8080}
