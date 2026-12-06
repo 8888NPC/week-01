@@ -43,7 +43,7 @@ async function request(path, method = 'GET', data) {
         const fields = body?.errors && Object.values(body.errors);
         throw new Error(fields?.join('。') || body?.message || `请求失败（HTTP ${response.status}）`);
     }
-    return body.data;
+    return Array.isArray(body) ? body : body?.data;
 }
 
 function renderRows() {
@@ -101,6 +101,7 @@ async function loadTasks() {
     try {
         const result = await request('/api/tasks');
         if (generation !== listRequest) return false;
+        if (!Array.isArray(result)) throw new Error('服务返回的任务列表格式不正确');
         tasks = result;
         renderRows();
         renderProgress();
@@ -165,7 +166,6 @@ function showForm(task) {
     form.querySelector('[data-close]').addEventListener('click', closeDialog);
     const save = bindMutation(form, form.querySelectorAll('button'), () => {
         const data = Object.fromEntries(new FormData(form));
-        if (!data.title.trim()) throw new Error('请输入任务名称');
         return task ? request(`/api/tasks/${task.id}`, 'PUT', data) : request('/api/tasks', 'POST', data);
     }, task ? '任务已更新' : '任务已创建');
     form.addEventListener('submit', event => {
@@ -230,7 +230,20 @@ dialog.addEventListener('cancel', event => {
     event.preventDefault();
     closeDialog();
 });
-refresh.addEventListener('click', loadTasks);
+refresh.addEventListener('click', async () => {
+    if (await loadTasks()) notify(`已刷新，共 ${tasks.length} 条任务`);
+});
 filter.addEventListener('change', renderRows);
+
+byId('lookup-task').addEventListener('click', () => {
+    const form = byId('lookup-task-template').content.firstElementChild.cloneNode(true);
+    const id = form.elements.namedItem('id');
+    form.addEventListener('submit', event => {
+        event.preventDefault();
+        showDetails(id.value);
+    });
+    openDialog('按 ID 查询任务', form);
+    id.focus();
+});
 
 loadTasks();

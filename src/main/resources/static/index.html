@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#246b56">
     <title>任务台 · 后端实训</title>
     <link rel="stylesheet" href="/styles.css">
-    <script src="/app.js" defer></script>
+    <script src="/app.js?v=week-02" defer></script>
 </head>
 <body>
 <div class="workspace">
@@ -23,7 +23,11 @@
 
     <main>
         <header class="topbar">
-            <span class="current-week">第 01 周</span>
+            <span class="current-week">第 02 周</span>
+            <nav class="api-links" aria-label="接口文档">
+                <a class="text-button" href="/swagger-ui.html">Swagger UI</a>
+                <a class="text-button" href="/v3/api-docs">OpenAPI JSON</a>
+            </nav>
         </header>
         <section id="overview">
             <div class="intro">
@@ -63,6 +67,7 @@
                 <p id="table-message" class="table-message" role="status">正在加载任务…</p>
                 <div class="list-footer">
                     <span id="visible-count"></span>
+                    <button type="button" class="text-button" id="lookup-task">按 ID 查询</button>
                     <button type="button" class="text-button" id="refresh-list">刷新列表</button>
                 </div>
             </section>
@@ -79,6 +84,7 @@
                 </div>
             </section>
         </div>
+
         <footer>Spring Boot 3 · Task REST API</footer>
     </main>
 </div>
@@ -92,8 +98,8 @@
 </dialog>
 
 <template id="task-form-template">
-    <form>
-        <label>任务名称 <input name="title" required maxlength="80" autofocus></label>
+    <form novalidate>
+        <label>任务名称 <input name="title" aria-required="true" maxlength="80" autofocus></label>
         <label>任务描述 <textarea name="description" rows="4" maxlength="500"></textarea></label>
         <label>状态
             <select name="status" required>
@@ -106,6 +112,14 @@
         <div class="dialog-actions">
             <button class="secondary" type="button" data-close>取消</button>
             <button class="primary" type="submit">保存任务</button>
+        </div>
+    </form>
+</template>
+<template id="lookup-task-template">
+    <form>
+        <label>任务 ID <input name="id" type="text" inputmode="numeric" pattern="-?[0-9]+" required></label>
+        <div class="dialog-actions">
+            <button class="primary" type="submit">查询</button>
         </div>
     </form>
 </template>
