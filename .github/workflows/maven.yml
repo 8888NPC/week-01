@@ -13,6 +13,23 @@ jobs:
   verify:
     name: Maven Verify
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+          MYSQL_DATABASE: week03_test
+          MYSQL_USER: week03
+          MYSQL_PASSWORD: ci-only
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/week03_test?allowPublicKeyRetrieval=true&useSSL=false
+      TEST_DB_USER: week03
+      TEST_DB_PASSWORD: ci-only
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
         with:

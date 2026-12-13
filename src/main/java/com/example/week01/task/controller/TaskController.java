@@ -1,5 +1,8 @@
 package com.example.week01.task.controller;
 
+import com.example.week01.task.TaskPage;
+import com.example.week01.task.TaskStatus;
+import org.springframework.web.bind.annotation.RequestParam;
 import java.net.URI;
 import java.util.List;
 
@@ -39,6 +42,22 @@ public class TaskController {
     @Operation(summary = "按 ID 倒序获取任务列表")
     public ApiResponse<List<TaskResponse>> list() {
         return ApiResponse.success(taskService.list());
+    }
+
+    @GetMapping("/counts")
+    @Operation(summary = "按状态统计全部任务")
+    public ApiResponse<java.util.Map<TaskStatus, Long>> counts() {
+        return ApiResponse.success(taskService.counts());
+    }
+
+    @GetMapping("/page")
+    @Operation(summary = "按标题、项目与状态分页搜索任务")
+    public ApiResponse<TaskPage> page(@RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "") String keyword,
+            @RequestParam(required = false) TaskStatus status,
+            @RequestParam(required = false) Long projectId) {
+        return ApiResponse.success(taskService.page(page, size, keyword, status, projectId));
     }
 
     @GetMapping("/{id}")
