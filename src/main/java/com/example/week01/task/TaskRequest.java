@@ -11,5 +11,6 @@ public record TaskRequest(
         @Schema(description = "任务描述，省略或传 null 时保存为空字符串", example = "演示任务接口")
         @Size(max = 500, message = "任务描述最多 500 字") String description,
         @Schema(description = "任务状态", example = "TODO")
-        @NotNull(message = "请选择任务状态") TaskStatus status
+        @NotNull(message = "请选择任务状态") TaskStatus status,
+        @Schema(description = "所属项目，省略表示独立任务") Long projectId
 ) {}

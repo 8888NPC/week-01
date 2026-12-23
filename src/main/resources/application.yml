@@ -1,4 +1,12 @@
 spring:
+  datasource:
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/week03?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
+    username: ${DB_USER:week03}
+    password: ${DB_PASSWORD:}
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/init.sql
   application:
     name: week-01
   jackson:
@@ -12,7 +20,3 @@ springdoc:
 
 server:
   port: ${PORT:8080}
-
-app:
-  tasks:
-    seed-demo: ${TASKS_SEED_DEMO:true}

@@ -8,7 +8,7 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
 @SpringBootApplication
 @ConfigurationPropertiesScan
-@OpenAPIDefinition(info = @Info(title = "任务管理 API", version = "scaffold-v1"))
+@OpenAPIDefinition(info = @Info(title = "任务管理 API", version = "week-03"))
 public class Week01Application {
     public static void main(String[] args) {
         SpringApplication.run(Week01Application.class, args);

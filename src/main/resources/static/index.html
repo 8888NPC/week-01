@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#246b56">
     <title>任务台 · 后端实训</title>
     <link rel="stylesheet" href="/styles.css">
-    <script src="/app.js" defer></script>
+    <script src="/app.js?v=week-03" defer></script>
 </head>
 <body>
 <div class="workspace">
@@ -16,14 +16,18 @@
             <div><strong>任务台</strong><small>后端实训工作区</small></div>
         </div>
         <div class="sidebar-note">
-            <strong>内存存储</strong>
-            <p>重启服务后，任务将恢复为启动时的数据。</p>
+            <strong>MySQL 存储</strong>
+            <p>项目和任务自动保存，重启后仍可查看。</p>
         </div>
     </aside>
 
     <main>
         <header class="topbar">
-            <span class="current-week">第 01 周</span>
+            <span class="current-week">第 03 周</span>
+            <nav class="api-links" aria-label="接口文档">
+                <a class="text-button" href="/swagger-ui.html">Swagger UI</a>
+                <a class="text-button" href="/v3/api-docs">OpenAPI JSON</a>
+            </nav>
         </header>
         <section id="overview">
             <div class="intro">
@@ -54,6 +58,20 @@
                         </select>
                     </label>
                 </div>
+                <div class="project-tools">
+                    <select id="project" aria-label="按项目筛选"><option value="">全部项目</option></select>
+                    <button class="text-button" id="add-project">新建项目</button>
+                    <button class="text-button" id="edit-project" disabled>编辑项目</button>
+                    <button class="text-button" id="delete-project" disabled>删除项目</button>
+                </div>
+                <form id="search" class="project-tools">
+                    <input type="search" id="keyword" placeholder="搜索任务名称" aria-label="任务名称">
+                    <button class="secondary">搜索</button>
+                    <select id="size" aria-label="每页条数">
+                        <option value="5">5 条 / 页</option><option value="2">2 条 / 页</option>
+                        <option value="10">10 条 / 页</option>
+                    </select>
+                </form>
                 <div class="table-scroll">
                     <table aria-label="任务列表">
                         <thead><tr><th scope="col">任务</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
@@ -63,6 +81,9 @@
                 <p id="table-message" class="table-message" role="status">正在加载任务…</p>
                 <div class="list-footer">
                     <span id="visible-count"></span>
+                    <button type="button" class="text-button" id="prev">上一页</button>
+                    <button type="button" class="text-button" id="next">下一页</button>
+                    <button type="button" class="text-button" id="lookup-task">按 ID 查询</button>
                     <button type="button" class="text-button" id="refresh-list">刷新列表</button>
                 </div>
             </section>
@@ -79,6 +100,7 @@
                 </div>
             </section>
         </div>
+
         <footer>Spring Boot 3 · Task REST API</footer>
     </main>
 </div>
@@ -92,8 +114,9 @@
 </dialog>
 
 <template id="task-form-template">
-    <form>
-        <label>任务名称 <input name="title" required maxlength="80" autofocus></label>
+    <form novalidate>
+        <label>任务名称 <input name="title" aria-required="true" maxlength="80" autofocus></label>
+        <label>所属项目<select name="projectId"></select></label>
         <label>任务描述 <textarea name="description" rows="4" maxlength="500"></textarea></label>
         <label>状态
             <select name="status" required>
@@ -106,6 +129,23 @@
         <div class="dialog-actions">
             <button class="secondary" type="button" data-close>取消</button>
             <button class="primary" type="submit">保存任务</button>
+        </div>
+    </form>
+</template>
+<template id="project-template">
+    <form>
+        <label>项目名称<input name="name" required maxlength="80"></label>
+        <label>项目描述<textarea name="description" maxlength="500"></textarea></label>
+        <label>首个任务（可选，保存时一并创建）<input name="first" maxlength="80"></label>
+        <p class="form-error" role="alert" hidden></p>
+        <div class="dialog-actions"><button class="primary" type="submit">保存项目</button></div>
+    </form>
+</template>
+<template id="lookup-task-template">
+    <form>
+        <label>任务 ID <input name="id" type="text" inputmode="numeric" pattern="-?[0-9]+" required></label>
+        <div class="dialog-actions">
+            <button class="primary" type="submit">查询</button>
         </div>
     </form>
 </template>

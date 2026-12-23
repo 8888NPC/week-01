@@ -1,84 +1,91 @@
 package com.example.week01.task.service;
 
 import java.time.Instant;
-import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
-import com.example.week01.task.TaskProperties;
-import com.example.week01.task.TaskRequest;
-import com.example.week01.task.TaskResponse;
-import com.example.week01.task.TaskStatus;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.example.week01.common.api.BusinessException;
+import com.example.week01.common.api.ErrorCode;
+import com.example.week01.task.*;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class TaskService {
-    private final Map<Long, Task> tasks = new HashMap<>();
-    private long nextId = 1;
+    private final TaskMapper tasks;
 
-    public TaskService(TaskProperties properties) {
-        if (properties.seedDemo()) {
-            add(new TaskRequest("创建 Spring Boot 项目", "配置 Maven 依赖并验证项目启动。", TaskStatus.DONE));
-            add(new TaskRequest("配置 application.yml", "验证端口配置与演示数据开关。", TaskStatus.DONE));
-            add(new TaskRequest("整理 REST 接口示例", "记录请求体、状态码与可运行命令。", TaskStatus.DONE));
-            add(new TaskRequest("联调任务管理界面", "走通新增、详情、状态更新和删除流程。", TaskStatus.IN_PROGRESS));
-            add(new TaskRequest("准备周末验收", "运行 Maven 打包并核对 Git 标签。", TaskStatus.TODO));
+    public TaskService(TaskMapper tasks) {
+        this.tasks = tasks;
+    }
+
+    public List<TaskResponse> list() {
+        return tasks.selectList(new QueryWrapper<Task>().orderByDesc("id"))
+                .stream().map(Task::response).toList();
+    }
+
+    public java.util.Map<TaskStatus, Long> counts() {
+        var counts = new java.util.EnumMap<TaskStatus, Long>(TaskStatus.class);
+        for (TaskStatus status : TaskStatus.values()) {
+            counts.put(status, tasks.selectCount(new QueryWrapper<Task>().eq("status", status)));
         }
+        return counts;
     }
 
-    public synchronized List<TaskResponse> list() {
-        return tasks.values().stream()
-                .sorted(Comparator.comparingLong(Task::id).reversed())
-                .map(Task::response)
-                .toList();
-    }
-
-    public synchronized TaskResponse get(long id) {
-        return requireTask(id).response();
-    }
-
-    public synchronized TaskResponse create(TaskRequest request) {
-        return add(request).response();
-    }
-
-    public synchronized TaskResponse update(long id, TaskRequest request) {
-        Task original = requireTask(id);
-        Task updated = taskFrom(id, request, original.createdAt(), Instant.now());
-        tasks.put(id, updated);
-        return updated.response();
-    }
-
-    public synchronized void delete(long id) {
-        if (tasks.remove(id) == null) {
-            throw new TaskNotFoundException(id);
+    public TaskPage page(int page, int size, String keyword, TaskStatus status, Long projectId) {
+        if (page < 1 || size < 1 || size > 100) {
+            throw new BusinessException(ErrorCode.INVALID_PARAMETER, "页码从 1 开始，每页 1 至 100 条");
         }
+        var query = new QueryWrapper<Task>()
+                .apply(!keyword.isBlank(), "LOCATE({0}, title) > 0", keyword.strip())
+                .eq(status != null, "status", status)
+                .eq(projectId != null, "project_id", projectId)
+                .orderByDesc("id");
+        var result = tasks.selectPage(new Page<>(page, size), query);
+        return new TaskPage(page, size, result.getTotal(), result.getPages(),
+                result.getRecords().stream().map(Task::response).toList());
     }
 
-    private Task add(TaskRequest request) {
-        Instant now = Instant.now();
-        Task task = taskFrom(nextId++, request, now, now);
-        tasks.put(task.id(), task);
-        return task;
+    public TaskResponse get(long id) {
+        Task task = tasks.selectById(id);
+        if (task == null) throw new TaskNotFoundException(id);
+        return task.response();
     }
 
-    private Task requireTask(long id) {
-        Task task = tasks.get(id);
-        if (task == null) {
-            throw new TaskNotFoundException(id);
+    @Transactional
+    public TaskResponse create(TaskRequest request) {
+        return save(null, request);
+    }
+
+    @Transactional
+    public TaskResponse update(long id, TaskRequest request) {
+        return save(id, request);
+    }
+
+    private TaskResponse save(Long id, TaskRequest request) {
+        Task task = new Task();
+        task.id = id;
+        task.title = request.title().strip();
+        task.description = request.description() == null ? "" : request.description().strip();
+        task.status = request.status();
+        task.projectId = request.projectId();
+        task.updatedAt = Instant.now();
+        if (id == null) task.createdAt = task.updatedAt;
+        try {
+            if (id == null) tasks.insert(task);
+            else if (tasks.updateById(task) == 0) throw new TaskNotFoundException(id);
+        } catch (DataIntegrityViolationException ex) {
+            if (ex.getRootCause() instanceof java.sql.SQLException sql
+                    && (sql.getErrorCode() == 1452 || "23506".equals(sql.getSQLState()))) {
+                throw new BusinessException(ErrorCode.PROJECT_NOT_FOUND, "所属项目不存在");
+            }
+            throw ex;
         }
-        return task;
+        return get(task.id);
     }
 
-    private static Task taskFrom(long id, TaskRequest request, Instant createdAt, Instant updatedAt) {
-        String description = request.description() == null ? "" : request.description().strip();
-        return new Task(id, request.title().strip(), description, request.status(), createdAt, updatedAt);
-    }
-
-    private record Task(long id, String title, String description, TaskStatus status,
-                        Instant createdAt, Instant updatedAt) {
-        TaskResponse response() {
-            return new TaskResponse(id, title, description, status, createdAt, updatedAt);
-        }
+    public void delete(long id) {
+        if (tasks.deleteById(id) == 0) throw new TaskNotFoundException(id);
     }
 }
